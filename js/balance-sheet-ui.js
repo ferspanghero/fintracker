@@ -36,16 +36,22 @@ function monthHeader(month, index) {
 const extraCells = (count = 4) => '<td class="x"></td>'.repeat(count);
 const sectionRow = label => `<tr class="section"><td>${label}</td>${'<td></td>'.repeat(16)}</tr>`;
 
+// Archived assets keep their history but take no new balances: their cells can be
+// selected and read like any other, never edited or cleared.
 function assetRow(row, model) {
     const { asset } = row;
     const cells = row.values.map((value, i) => {
         const month = model.months[i];
-        const tint = month.closed ? ' mc' : '';
-        const label = text => `aria-label="${escapeHTML(`${asset.name}, ${monthLabel(month.key)}: ${text}`)}"`;
+        const tint = (month.closed ? ' mc' : '') + (asset.archived ? ' locked' : '');
+        // Table cells can't carry aria-readonly, so the label states the lock instead.
+        const state = asset.archived ? ', archived, read-only' : '';
+        const label = text => `aria-label="${escapeHTML(`${asset.name}, ${monthLabel(month.key)}: ${text}${state}`)}"`;
         const attrs = `data-month="${month.key}" data-asset="${escapeHTML(asset.id)}" tabindex="0"`;
 
         if (value === null) {
-            return `<td class="edit c-empty${tint}" ${attrs} ${label('empty')} title="Select and type to enter">·</td>`;
+            const hint = asset.archived ? 'Archived: unarchive in Settings to edit' : 'Select and type to enter';
+
+            return `<td class="edit c-empty${tint}" ${attrs} ${label('empty')} title="${hint}">·</td>`;
         }
 
         const cad = row.cad[i] === null || asset.currency === BASE_CURRENCY ? '' : ` = ${BASE_CURRENCY} ${formatNumber(row.cad[i], 2)}`;
@@ -265,8 +271,25 @@ function relocator(element) {
     return null;
 }
 
+// True, after saying why, when `cell` belongs to an archived asset and so can't change.
+function refuseLocked(cell) {
+    if (!cell.classList.contains('locked')) {
+        return false;
+    }
+
+    // Assets are never deleted, so a rendered row's asset is always in Settings.
+    const { name } = settings.assets.find(asset => asset.id === cell.dataset.asset);
+    bsMessage.textContent = `${name} is archived. Unarchive it in Settings to edit its balances.`;
+
+    return true;
+}
+
 // Opens an editor in the cell holding its current value, or `typed` when a key started the edit.
 function startEdit(cell, typed = null) {
+    if (refuseLocked(cell)) {
+        return;
+    }
+
     const { month, asset } = cell.dataset;
     const current = storedBalance(month, asset);
     const initial = current === undefined ? '' : String(current);
@@ -344,7 +367,7 @@ function handleEditorKey(event, { month, asset, finish }) {
 function clearBalance(cell) {
     const { month, asset } = cell.dataset;
 
-    if (storedBalance(month, asset) === undefined) {
+    if (refuseLocked(cell) || storedBalance(month, asset) === undefined) {
         return;
     }
 

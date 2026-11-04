@@ -58,7 +58,7 @@ Total expenses · Total saved · Investment returns · Saving rate · Expense ch
 ```
 
 - **Closed month:** green header marked "✓ Closed" with a Reopen button and a faint green column tint. **Open month:** grey header marked "Open"; its balances render dim italic, and a Close button appears once the month has balances. Closing only changes the visual state and whether the month counts in **Average**. Balances stay editable; import is never affected.
-- **Balance cell:** edited like a spreadsheet — a click or the arrow keys select a cell; typing replaces its value, F2 or a double-click edits it; Enter saves and moves down (Shift+Enter up), Tab saves and moves right, Escape cancels, Delete or Backspace clears. Changes save as soon as the cell is left; Space and an invalid value never clear a balance, and a rejected value keeps the cell selected. The value is in the asset's currency, may be negative, and blank clears it. Commas are accepted only as thousands separators (`1,234.56`); anything else, such as `1234,56`, is refused rather than misread. Cells show whole units; hovering shows the exact value and its CAD equivalent.
+- **Balance cell:** edited like a spreadsheet — a click or the arrow keys select a cell; typing replaces its value, F2 or a double-click edits it; Enter saves and moves down (Shift+Enter up), Tab saves and moves right, Escape cancels, Delete or Backspace clears. Changes save as soon as the cell is left; Space and an invalid value never clear a balance, and a rejected value keeps the cell selected. The value is in the asset's currency, may be negative, and blank clears it. Commas are accepted only as thousands separators (`1,234.56`); anything else, such as `1234,56`, is refused rather than misread. Cells show whole units; hovering shows the exact value and its CAD equivalent. An archived asset's cells can be selected and read but not edited or cleared; trying says to unarchive it in Settings.
 - **Copy prev.:** shown on the first month up to the current one that has no balances while the month before it has balances for at least one non-archived asset. It copies those balances.
 
 ### Settings tab
@@ -264,6 +264,8 @@ README.md  CLAUDE.md  project_files/overview.md              (modified)
 - **E30** — Grid navigation: arrows move the selection; type, Tab → saved and the next cell selected; type, Shift+Tab → saved and the previous cell selected.
 - **E31** — Clearing and in-place edits: Delete on a selected balance → cleared and saved; F2, type, Escape → unchanged; F2, type, Enter → appended to the current value and saved.
 - **E32** — Narrow screen: the grid scrolls sideways; arrowing left to January keeps the selected cell visible beside the sticky first column.
+- **E33**: Archived balances are read-only: double-click, F2, typing and Delete on an archived asset's balance → no editor, value and storage unchanged, a message points to Settings; the arrows still move through the row.
+- **E34**: A selected archived balance keeps its focus outline while the pointer is over it.
 
 ## Implementation Order
 

@@ -145,6 +145,49 @@ test('E13 — an archived asset shows only in years it had a balance', async ({ 
     await expect(gridRow(page, 'Sentinel Active')).toHaveCount(0);
 });
 
+test('E33: an archived asset\'s balances can be selected but not changed', async ({ page }) => {
+    // Arrange
+    await openApp(page, {
+        settings: makeSettings({ assets: [['old', 'Sentinel Old', 'CAD', true], ['a', 'Sentinel Active', 'CAD']] }),
+        balances: { '2026-09': { old: 50, a: 5 } }
+    });
+    await openTab(page, 'Balance Sheet');
+
+    // Act
+    await balanceCell(page, '2026-09', 'old').dblclick();
+    const editorsAfterDoubleClick = await balanceCell(page, '2026-09', 'old').locator('input').count();
+    await page.keyboard.press('F2');
+    await page.keyboard.type('9');
+    await page.keyboard.press('Delete');
+    await page.keyboard.press('ArrowDown');
+
+    // Assert
+    expect(editorsAfterDoubleClick).toBe(0);
+    await expect(balanceCell(page, '2026-09', 'old')).toHaveText('50');
+    await expect(page.locator('#bs-message')).toHaveText('Sentinel Old is archived. Unarchive it in Settings to edit its balances.');
+    await expect(balanceCell(page, '2026-09', 'a')).toBeFocused();
+    expect(await stored(page, 'balances')).toEqual({ '2026-09': { old: 50, a: 5 } });
+});
+
+test('E34: a selected archived balance keeps its focus outline under the pointer', async ({ page }) => {
+    // Arrange
+    await openApp(page, {
+        settings: makeSettings({ assets: [['old', 'Sentinel Old', 'CAD', true]] }),
+        balances: { '2026-09': { old: 50 } }
+    });
+    await openTab(page, 'Balance Sheet');
+    const cell = balanceCell(page, '2026-09', 'old');
+
+    // Act
+    await cell.click();
+    await cell.hover();
+
+    // Assert
+    await expect(cell).toBeFocused();
+    await expect(cell).toHaveCSS('outline-style', 'solid');
+    await expect(cell).toHaveCSS('cursor', 'default');
+});
+
 test('E14 — indicators', async ({ page }) => {
     // Arrange
     await openApp(page, {

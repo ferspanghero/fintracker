@@ -955,6 +955,111 @@ describe('balance sheet UI', () => {
         });
     });
 
+    describe('archived assets', () => {
+        const LOCKED_MESSAGE = 'old is archived. Unarchive it in Settings to edit its balances.';
+        const select = (key, assetId) => cellFor(key, assetId).focus();
+        const editorIn = (key, assetId) => cellFor(key, assetId).querySelector('input');
+
+        beforeEach(() => {
+            addAsset('old', 'CAD', true);
+            addAsset('a', 'CAD');
+            balances['2026-09'] = { old: 5, a: 1 };
+            renderBalanceSheet();
+        });
+
+        it('marks every cell of an archived row read-only but keeps it selectable', () => {
+            // Act
+            renderBalanceSheet();
+
+            // Assert
+            [cellFor('2026-09', 'old'), cellFor('2026-10', 'old')].forEach(cell => {
+                expect(cell.classList.contains('locked')).toBe(true);
+                expect(cell.tabIndex).toBe(0);
+            });
+            expect(cellFor('2026-09', 'old').getAttribute('aria-label')).toBe('old, Sep 2026: CAD 5.00, archived, read-only');
+            expect(cellFor('2026-10', 'old').getAttribute('aria-label')).toBe('old, Oct 2026: empty, archived, read-only');
+            expect(cellFor('2026-10', 'old').title).toBe('Archived: unarchive in Settings to edit');
+        });
+
+        it('leaves the cells of an active asset editable', () => {
+            // Act
+            renderBalanceSheet();
+
+            // Assert
+            expect(cellFor('2026-09', 'a').classList.contains('locked')).toBe(false);
+            expect(cellFor('2026-09', 'a').getAttribute('aria-label')).toBe('a, Sep 2026: CAD 1.00');
+        });
+
+        it('saves the open edit and selects an archived cell clicked meanwhile, without editing it', () => {
+            // Arrange
+            openEditor('2026-09', 'a');
+            editorIn('2026-09', 'a').value = '3';
+
+            // Act
+            cellFor('2026-09', 'old').click();
+
+            // Assert
+            expect(balances['2026-09']).toEqual({ old: 5, a: 3 });
+            expect(document.activeElement).toBe(cellFor('2026-09', 'old'));
+            expect(editorIn('2026-09', 'old')).toBeNull();
+            expect(bsMessage.textContent).toBe('');
+        });
+
+        it.each([
+            ['F2', 'F2'],
+            ['a typed character', '7']
+        ])('refuses to open an editor on %s and says why', (_, key) => {
+            // Arrange
+            select('2026-09', 'old');
+
+            // Act
+            const event = press(cellFor('2026-09', 'old'), key);
+
+            // Assert
+            expect(event.defaultPrevented).toBe(true);
+            expect(editorIn('2026-09', 'old')).toBeNull();
+            expect(document.activeElement).toBe(cellFor('2026-09', 'old'));
+            expect(bsMessage.textContent).toBe(LOCKED_MESSAGE);
+        });
+
+        it('refuses to open an editor on double-click', () => {
+            // Act
+            cellFor('2026-10', 'old').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+
+            // Assert
+            expect(editorIn('2026-10', 'old')).toBeNull();
+            expect(bsMessage.textContent).toBe(LOCKED_MESSAGE);
+        });
+
+        it.each(['Delete', 'Backspace'])('keeps the balance on %s without saving', key => {
+            // Arrange
+            select('2026-09', 'old');
+            const setItem = vi.spyOn(Storage.prototype, 'setItem');
+
+            // Act
+            const event = press(cellFor('2026-09', 'old'), key);
+
+            // Assert
+            expect(event.defaultPrevented).toBe(true);
+            expect(balances['2026-09'].old).toBe(5);
+            expect(setItem).not.toHaveBeenCalled();
+            expect(document.activeElement).toBe(cellFor('2026-09', 'old'));
+            expect(bsMessage.textContent).toBe(LOCKED_MESSAGE);
+        });
+
+        it('lets the arrows move through archived cells', () => {
+            // Arrange
+            select('2026-09', 'a');
+
+            // Act
+            press(document.activeElement, 'ArrowUp');
+            press(document.activeElement, 'ArrowRight');
+
+            // Assert
+            expect(document.activeElement).toBe(cellFor('2026-10', 'old'));
+        });
+    });
+
     describe('saving from the grid', () => {
         const savedKeys = setItem => setItem.mock.calls.map(([key]) => key);
 

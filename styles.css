@@ -675,6 +675,17 @@ table.grid {
     outline-offset: -3px;
 }
 
+/* An archived asset's cells can be selected but not edited. */
+.grid td.edit.locked {
+    cursor: default;
+    color: var(--muted);
+}
+
+/* Not while selected: the focus outline must stay on a selected locked cell. */
+.grid td.edit.locked:not(:focus):hover {
+    outline: none;
+}
+
 .grid td.edit:focus,
 .grid td.edit:focus-within {
     outline: 2px solid var(--blue);
