@@ -1,7 +1,7 @@
 import { transactions, currentFilter, settings } from './state.js';
 import { ensureCategory } from './settings.js';
 import { fileInput, fileTypeSelect, importBtn, importResultModal, importResultTitle, importResultBody } from './dom.js';
-import { escapeHTML, monthKey, readFileText } from './utils.js';
+import { escapeHTML, monthKey, readFileText, roundToCents } from './utils.js';
 import { categorizeTransaction, populateCategoryDropdowns, PERSONAL_KEYWORDS_PATH } from './categories.js';
 import { getFilteredTransactions, saveAndRefresh } from './transactions.js';
 import { sortTransactions } from './ui.js';
@@ -15,7 +15,8 @@ const ignorePrefixes = await loadIgnorePrefixes(PERSONAL_KEYWORDS_PATH);
 
 export function getTransactionKey(transaction) {
     const dateStr = transaction.date ? transaction.date.toISOString().split('T')[0] : 'no-date';
-    return `${dateStr}-${transaction.description}-${transaction.amount}-${transaction.type}-${transaction.account}`;
+    // Rounded so converted amounts saved before conversions were rounded still match a re-import.
+    return `${dateStr}-${transaction.description}-${roundToCents(transaction.amount)}-${transaction.type}-${transaction.account}`;
 }
 
 /**

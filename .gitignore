@@ -14,6 +14,7 @@ fintracker-*backup*.json
 .env.*
 *.key
 *.pem
+credentials.*
 .idea/
 .DS_Store
 Thumbs.db

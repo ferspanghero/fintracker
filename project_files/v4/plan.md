@@ -229,6 +229,7 @@ README.md CLAUDE.md project_files/overview.md project_files/backlog.md      (mod
 - **E27** — Non-reg share: half of the FI portfolio in Non-registered assets, half in TFSA → Assumptions show Non-reg share 50% (computed) and the tax drag uses it.
 - **E28** — Hide archived: one active and one archived asset → Settings lists only the active one with "(1 hidden)"; uncheck → both; archive the other and check again → none, "(2 hidden)".
 - **E29** — Year filter: transactions in two years → Date Range "Select Year" shows a year selector listing those years, newest first, and filters the table and summary to the newest; choosing the other year filters to it; another range hides the selector.
+- **E30** — Holding rename: an asset's holding with a 100% US equity split renamed → the split row shows the new name with the same shares, and only the new name is stored.
 
 ## Implementation Order
 

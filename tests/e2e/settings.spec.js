@@ -314,6 +314,24 @@ test('v4 E19 — a holding split is flagged until it adds up to 100%, then saved
     expect((await stored(page, 'settings')).holdings).toEqual([{ name: 'ETF1', split: { usEquity: 90, intlEquity: 10 } }]);
 });
 
+test('v4 E30 — renaming a holding carries its split to the new name', async ({ page }) => {
+    // Arrange
+    const settings = makeSettings({ assets: [['a', 'Sentinel Fund', 'CAD']] });
+    settings.assets[0].holding = 'ETF1';
+    settings.holdings = [{ name: 'ETF1', split: { usEquity: 100 } }];
+    await openApp(page, { settings });
+    await openTab(page, 'Settings');
+
+    // Act
+    await assetField(page, 0, 'holding').fill('ETF2');
+    await assetField(page, 0, 'holding').press('Tab');
+
+    // Assert
+    await expect(page.locator('#classes-table input[data-row="ETF2"][data-class="usEquity"]')).toHaveValue('100');
+    await expect(page.locator('#classes-table input[data-row="ETF1"]')).toHaveCount(0);
+    expect((await stored(page, 'settings')).holdings).toEqual([{ name: 'ETF2', split: { usEquity: 100 } }]);
+});
+
 test('v4 E24 — a backup brings back splits, targets, FIRE inputs and room', async ({ page }) => {
     // Arrange
     const settings = makeSettings({ assets: [['a', 'Sentinel Fund', 'CAD']] });

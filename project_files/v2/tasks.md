@@ -1,7 +1,7 @@
 # FinTracker v2 - Task List
 
 ## Preliminary
-- [x] Commit uncommitted `categories.js` changes (new keywords: rogers, caffe mira, brewing, ice cream, soccavo, shoes)
+- [x] Commit uncommitted `categories.js` changes (new keywords)
 
 ## Phase 1: Test Infrastructure & Coverage (target: 90%+)
 

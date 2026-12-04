@@ -590,6 +590,130 @@ describe('asset details', () => {
         expect(settings.assets).toEqual(before);
     });
 
+    describe('when the holding changes', () => {
+        // Asset 2 holds "Old" with a 100% US equity split.
+        const withSplit = () => {
+            const settings = withAssets();
+            setAssetDetails(settings, 'asset-2', { holding: 'Old' });
+            setHoldingSplit(settings, 'Old', { usEquity: 100 });
+
+            return settings;
+        };
+
+        it('moves the split to the new holding when no other asset uses the old one', () => {
+            // Arrange
+            const settings = withSplit();
+
+            // Act
+            setAssetDetails(settings, 'asset-2', { holding: 'New' });
+
+            // Assert
+            expect(settings.holdings).toEqual([{ name: 'New', split: { usEquity: 100 } }]);
+        });
+
+        it('keeps the split of a holding another asset uses and drops the old one', () => {
+            // Arrange
+            const settings = withSplit();
+            setAssetDetails(settings, 'asset-1', { holding: 'New' });
+            setHoldingSplit(settings, 'New', { cash: 100 });
+
+            // Act
+            setAssetDetails(settings, 'asset-2', { holding: 'new' });
+
+            // Assert
+            expect(settings.holdings).toEqual([{ name: 'New', split: { cash: 100 } }]);
+        });
+
+        it('leaves the old split alone while another asset still uses it', () => {
+            // Arrange
+            const settings = withSplit();
+            setAssetDetails(settings, 'asset-1', { holding: 'old' });
+
+            // Act
+            setAssetDetails(settings, 'asset-2', { holding: 'New' });
+
+            // Assert
+            expect(settings.holdings).toEqual([{ name: 'Old', split: { usEquity: 100 } }]);
+        });
+
+        it('replaces a split no asset uses with the moved one', () => {
+            // Arrange — a split left behind under "New" before splits followed a holding change
+            const settings = withSplit();
+            settings.holdings.push({ name: 'New', split: { cash: 100 } });
+
+            // Act
+            setAssetDetails(settings, 'asset-2', { holding: 'new' });
+
+            // Assert
+            expect(settings.holdings).toEqual([{ name: 'new', split: { usEquity: 100 } }]);
+        });
+
+        it('leaves the old split alone while an archived asset still uses it', () => {
+            // Arrange
+            const settings = withSplit();
+            setAssetDetails(settings, 'asset-1', { holding: 'Old' });
+            setAssetArchived(settings, 'asset-1', true);
+
+            // Act
+            setAssetDetails(settings, 'asset-2', { holding: 'New' });
+
+            // Assert
+            expect(settings.holdings).toEqual([{ name: 'Old', split: { usEquity: 100 } }]);
+        });
+
+        it('drops the split when the holding is cleared', () => {
+            // Arrange
+            const settings = withSplit();
+
+            // Act
+            setAssetDetails(settings, 'asset-2', { holding: '' });
+
+            // Assert
+            expect(settings.holdings).toEqual([]);
+        });
+
+        it.each([
+            ['only the case changes', { holding: 'OLD' }],
+            ['another detail changes', { holding: 'Old', owner: 'Sam' }]
+        ])('keeps the split as it is when %s', (_, details) => {
+            // Arrange
+            const settings = withSplit();
+
+            // Act
+            setAssetDetails(settings, 'asset-2', details);
+
+            // Assert
+            expect(settings.holdings).toEqual([{ name: 'Old', split: { usEquity: 100 } }]);
+        });
+
+        it('adds no split when the old holding had none', () => {
+            // Arrange
+            const settings = withAssets();
+            setAssetDetails(settings, 'asset-2', { holding: 'Old' });
+
+            // Act
+            setAssetDetails(settings, 'asset-2', { holding: 'New' });
+
+            // Assert
+            expect(settings.holdings).toEqual([]);
+        });
+
+        it.each([
+            ['an unknown type', { type: 'Crypto', holding: 'New' }],
+            ['a name another asset has', { type: 'Savings', holding: '' }]
+        ])('changes no split when the change is rejected for %s', (_, details) => {
+            // Arrange
+            const settings = withSplit();
+
+            // Act
+            const result = setAssetDetails(settings, 'asset-2', details);
+
+            // Assert
+            expect(result.ok).toBe(false);
+            expect(settings.holdings).toEqual([{ name: 'Old', split: { usEquity: 100 } }]);
+        });
+    });
+
     it('refuses to rename an asset whose name comes from its details', () => {
         // Arrange
         const settings = withAssets();

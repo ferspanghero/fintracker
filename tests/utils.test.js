@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { dateStrInputToLocalDate, parseCSVLine, BRLtoCAD, escapeHTML, monthKey, dateInputValue, readFileText, monthLabel, formatNumber, formatMoney, formatSignedPercent } from '../js/utils.js';
+import { dateStrInputToLocalDate, parseCSVLine, BRLtoCAD, roundToCents, escapeHTML, monthKey, dateInputValue, readFileText, monthLabel, formatNumber, formatMoney, formatSignedPercent } from '../js/utils.js';
 
 describe('dateStrInputToLocalDate', () => {
     it('parses YYYY-MM-DD to local date', () => {
@@ -108,6 +108,32 @@ describe('BRLtoCAD', () => {
     ])('converts %d BRL at %d to %d CAD', (amount, rate, expected) => {
         // Act, Assert
         expect(BRLtoCAD(amount, rate)).toBeCloseTo(expected);
+    });
+
+    it.each([
+        [100, 0.2617, 26.17],
+        [7.3, 0.2617, 1.91],
+        [2468.13, 0.2617, 645.91],
+        [0.01, 0.2617, 0],
+        [0.02, 0.2617, 0.01],
+        [1000500.75, 0.3, 300150.23],
+        [0.0001, 0.00001, 0]
+    ])('rounds %d BRL at %d to whole cents: %d CAD', (amount, rate, expected) => {
+        // Act, Assert
+        expect(BRLtoCAD(amount, rate)).toBe(expected);
+    });
+});
+
+describe('roundToCents', () => {
+    it.each([
+        [50, 50],
+        [1.910413, 1.91],
+        [645.9099999999999, 645.91],
+        [300150.225, 300150.23],
+        [0.0049, 0]
+    ])('rounds %d to %d', (amount, expected) => {
+        // Act, Assert
+        expect(roundToCents(amount)).toBe(expected);
     });
 });
 

@@ -18,7 +18,7 @@ The page has four tabs: **Transactions**, **Balance Sheet**, **Investments & FIR
 - **Balance Sheet** per year: month-end asset balances (entered by hand in a spreadsheet-style grid — arrow keys, type to edit, Delete to clear — each in its asset's currency; archived assets' balances are read-only), net worth in CAD, income and one row per expense category, averages over closed months compared with the previous year, and yearly indicators (net worth change, saving rate, investment returns)
 - **Close / Reopen** a Balance Sheet month to mark it reviewed and count it in the averages; imports are never affected
 - **Investments & FIRE**, built from the latest balances and the last 12 months of transactions: FI portfolio, FI number (spending grossed up for withdrawal tax ÷ your safe withdrawal rate), SWR today, freedom days and freedom calendar, a yearly projection to the FI year (closed Decembers as actual years, later years in today's dollars with a deliberately conservative tax drag on non-registered growth), allocation drift against target per asset class, holdings, and RRSP / TFSA room per person and year with over-contribution warnings. Every term has a hover explanation.
-- **Settings**: USD → CAD and BRL → CAD rates (editable, or refreshed from the Bank of Canada), the single category list used everywhere, asset definitions (type, institution, owner and holding build the name; assets are archived, never deleted, and archived ones are hidden unless you uncheck Hide archived), each holding's asset-class split and the target allocation (classes left blank stay out of the percentages), and the FIRE assumptions — blank ones fall back to values worked out from your data, shown in grey
+- **Settings**: USD → CAD and BRL → CAD rates (editable, or refreshed from the Bank of Canada), the single category list used everywhere, asset definitions (type, institution, owner and holding build the name; assets are archived, never deleted, and archived ones are hidden unless you uncheck Hide archived), each holding's asset-class split (it follows the holding when you rename it) and the target allocation (classes left blank stay out of the percentages), and the FIRE assumptions — blank ones fall back to values worked out from your data, shown in grey
 - **Backup / Restore** of all app data as one JSON file; a restore is validated first and replaces everything only after you confirm
 
 ## Supported Banks
@@ -29,7 +29,7 @@ The page has four tabs: **Transactions**, **Balance Sheet**, **Investments & FIR
 | Mastercard | `Description,Type,Card Holder Name,Date,Time,Amount` |
 | TD Bank | No header row — `Date,Description,Debit,Credit,Balance` |
 | Simplii | `Date, Transaction Details, Funds Out, Funds In` |
-| Bradesco (Brazil) | Semicolon-delimited, BRL amounts converted to CAD with the Settings rate |
+| Bradesco (Brazil) | Semicolon-delimited, BRL amounts converted to CAD with the Settings rate and rounded to the cent |
 | FinTracker export | Re-import previously exported files |
 
 ## Tech Stack

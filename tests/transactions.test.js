@@ -44,6 +44,15 @@ describe('getTransactionKey', () => {
         expect(getTransactionKey(txn1)).not.toBe(getTransactionKey(txn2));
     });
 
+    it('matches an amount saved unrounded with the same amount in whole cents', () => {
+        // Arrange — a converted amount saved before conversions were rounded, and the same row imported again
+        const saved = { date: new Date(2025, 3, 12), description: 'Test', amount: 1.910413, type: 'expense', account: 'Bradesco' };
+        const reimported = { ...saved, amount: 1.91 };
+
+        // Act, Assert
+        expect(getTransactionKey(saved)).toBe(getTransactionKey(reimported));
+    });
+
     it('handles null date without crashing', () => {
         const txn = { date: null, description: 'Test', amount: 50, type: 'expense', account: 'Amex' };
         expect(() => getTransactionKey(txn)).not.toThrow();

@@ -79,13 +79,24 @@ export function parseCSVLine(line) {
 }
 
 /**
- * Converts a BRL amount to CAD.
+ * Rounds an amount to whole cents, half-cents up.
+ * @param {number} amount
+ * @returns {number}
+ */
+export function roundToCents(amount) {
+    // toPrecision drops the float noise that would round a half-cent down (300150.225 → .23, not .22).
+    return Math.round(Number((amount * 100).toPrecision(15))) / 100;
+}
+
+/**
+ * Converts a BRL amount to CAD, rounded to whole cents like every other stored amount.
+ * Two BRL amounts a centavo apart can land on the same CAD cent.
  * @param {number} amount in BRL
  * @param {number} rate CAD per BRL
  * @returns {number}
  */
 export function BRLtoCAD(amount, rate) {
-    return amount * rate;
+    return roundToCents(amount * rate);
 }
 
 export function escapeHTML(str) {

@@ -65,6 +65,11 @@ export default {
             return null;
         }
 
+        // A row worth under half a cent once converted rounds to 0; stored amounts stay positive.
+        if (amount === 0) {
+            return null;
+        }
+
         const date = this.parseDate(dateStr);
         if (!date) return null;
 

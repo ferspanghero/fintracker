@@ -315,7 +315,8 @@ export function renameAsset(settings, id, name) {
 
 /**
  * Sets an asset's type, institution, owner and holding. With a type, the name is regenerated
- * from them and must stay unique; without one, the current name is kept.
+ * from them and must stay unique; without one, the current name is kept. A split saved under the
+ * old holding follows it to the new one once no other asset uses the old name.
  * @returns {{ok: true} | {ok: false, error: string}}
  */
 export function setAssetDetails(settings, id, details) {
@@ -337,9 +338,45 @@ export function setAssetDetails(settings, id, details) {
         return fail(checked.error);
     }
 
+    const previousHolding = asset.holding;
     Object.assign(asset, normalized.details, { name: checked.name });
+    followHoldingChange(settings, previousHolding, asset.holding);
 
     return { ok: true };
+}
+
+const assetsHolding = (settings, holding) => settings.assets.filter(asset => asset.holding && sameName(asset.holding, holding)).length;
+const holdingIndex = (settings, holding) => settings.holdings.findIndex(entry => sameName(entry.name, holding));
+
+// A holding's split is stored under its name, so when the last asset using that name moves to another,
+// the split moves with it instead of being left where no row shows it. The new name keeps its own split
+// only when another asset already uses it; a split no asset uses is replaced.
+function followHoldingChange(settings, from, to) {
+    if (!from || sameName(from, to) || assetsHolding(settings, from) > 0 || holdingIndex(settings, from) === -1) {
+        return;
+    }
+
+    const hasSplit = Boolean(to) && holdingIndex(settings, to) !== -1;
+
+    // Another asset already holds the new name, so its split stays and the old one goes.
+    if (hasSplit && assetsHolding(settings, to) > 1) {
+        settings.holdings.splice(holdingIndex(settings, from), 1);
+
+        return;
+    }
+
+    // A split under the new name that no other asset uses gives way to the moved one.
+    if (hasSplit) {
+        settings.holdings.splice(holdingIndex(settings, to), 1);
+    }
+
+    const index = holdingIndex(settings, from);
+
+    if (to) {
+        settings.holdings[index].name = to;
+    } else {
+        settings.holdings.splice(index, 1);
+    }
 }
 
 /**

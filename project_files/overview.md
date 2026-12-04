@@ -40,7 +40,7 @@ Persist + Re-render (storage.js → ui.js)
 - `ignore-rules.js` — import ignore list for transfers between your own accounts. Exposes `loadIgnorePrefixes(path?)`, which loads the `ignorePrefixes` export of the same gitignored file (trimmed, lowercased, blanks dropped), and `isIgnored(description, prefixes)`, a case-insensitive starts-with match on the whole description.
 - `utils.js` — CSV line tokenizer (handles quoting), currency conversion, local month/date keys, number/money/percent formatting, HTML escaping, reading a file as text.
 - `constants.js` — literals shared across modules: transaction types and the base currency.
-- `settings.js` — rules for the settings object: add/remove categories (only unused ones, `Sem Categoria` is permanent), `ensureCategory` for write paths that bring categories from outside the app, add/rename/archive assets and set their details (type, institution, owner, holding — a typed asset's name is generated from them), set rates, holdings' asset-class splits, the target allocation and the FIRE inputs. `migrateSettings` brings saved settings of any version to the current shape. Every mutator returns `{ ok }` or `{ ok: false, error }` with a user-facing message and changes nothing on failure.
+- `settings.js` — rules for the settings object: add/remove categories (only unused ones, `Sem Categoria` is permanent), `ensureCategory` for write paths that bring categories from outside the app, add/rename/archive assets and set their details (type, institution, owner, holding — a typed asset's name is generated from them; a holding's split follows a rename once no other asset uses the old name), set rates, holdings' asset-class splits, the target allocation and the FIRE inputs. `migrateSettings` brings saved settings of any version to the current shape. Every mutator returns `{ ok }` or `{ ok: false, error }` with a user-facing message and changes nothing on failure.
 - `balance-sheet.js` — `buildYear(...)` derives one year of the Balance Sheet (month states, asset rows, net worth, income/expense rows with closed-month averages and the previous-year comparison, indicators) from data passed in, including `today`. Also the balance, Copy-previous and close/reopen helpers.
 - `fire.js` — `buildFire(...)` derives the Investments & FIRE tab from data passed in, including `today`: FI portfolio (every asset minus its holding's cash share), FI number (spending ÷ (1 − withdrawal tax) ÷ SWR), progress and freedom days, the yearly projection (actual years are closed Decembers; open and projected years use the expected return minus inflation and a tax drag on the non-registered share), allocation against target, and holdings.
 - `registered-room.js` — RRSP / TFSA room rows per year (people come from the owners of registered assets), what is left, over-contribution warnings, and the value parser and validator.
@@ -117,7 +117,7 @@ File Input → readFileText (one file at a time) → parseCSV(content, fileType,
                          Ignore list (description starts with an ignore prefix → skipped, counted)
                               │
                               ▼
-                         Duplicate detection (composite key: date-description-amount-type-account)
+                         Duplicate detection (composite key: date-description-amount-type-account, amount rounded to the cent)
                               │
                               ▼
                          ensureCategory (adds the row's category to Settings if missing) → push to transactions[]

@@ -56,6 +56,19 @@ describe('bradesco parser', () => {
             expect(result.amount).toBeCloseTo(20);
         });
 
+        it('rounds the converted amount to whole cents', () => {
+            // Act
+            const result = bradescoParser.parseLine('26/02/2025;MERCADO;12345;;7,30;4.500,00', { rates: { BRL: 0.2617 } });
+
+            // Assert
+            expect(result.amount).toBe(1.91);
+        });
+
+        it('skips a row worth less than half a cent once converted', () => {
+            // Act, Assert
+            expect(bradescoParser.parseLine('26/02/2025;RENDIMENTO;12345;0,01;;4.500,00', { rates: { BRL: 0.2617 } })).toBeNull();
+        });
+
         it('parses credit as income with BRL conversion', () => {
             const result = bradescoParser.parseLine('26/02/2025;SALARIO;12345;1.000,50;;5.000,00', ctx);
             expect(result.type).toBe('income');
@@ -108,13 +121,19 @@ describe('bradesco parser', () => {
         });
 
         it('handles Brazilian number format correctly', () => {
+            // Act
             const result = bradescoParser.parseLine('26/02/2025;desc;123;10.500,75;;50.000,00', ctx);
-            expect(result.amount).toBeCloseTo(10500.75 * 0.3);
+
+            // Assert
+            expect(result.amount).toBe(3150.23);
         });
 
         it('handles amounts with multiple thousand separators (>= 1M BRL)', () => {
+            // Act
             const result = bradescoParser.parseLine('26/02/2025;desc;123;1.000.500,75;;5.000.000,00', ctx);
-            expect(result.amount).toBeCloseTo(1000500.75 * 0.3);
+
+            // Assert
+            expect(result.amount).toBe(300150.23);
         });
     });
 });
